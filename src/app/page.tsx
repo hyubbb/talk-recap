@@ -34,10 +34,14 @@ export default function Home() {
             말버릇, 새벽에 살아나는 사람, 서로 챙기는 사이, MBTI 추론, 가방
             속까지. 모든 분석에는 실제 대화 한 줄이 근거로 붙어요.
           </p>
+          <HeroChat />
+          <FeatureCarousel />
+        </section>
 
+        <div className="mt-8">
           <Link
             href="/new"
-            className="mt-8 flex h-14 w-full items-center justify-center rounded-[16px] bg-spark text-[17px] font-bold text-spark-ink transition active:scale-[0.99]"
+            className="flex h-14 w-full items-center justify-center rounded-[16px] bg-spark text-[17px] font-bold text-spark-ink transition active:scale-[0.99]"
           >
             대화 파일 올리기
           </Link>
@@ -52,9 +56,7 @@ export default function Home() {
             <span>대화 파일은 브라우저에서만 읽고, 서버에 저장하지 않아요.</span>
             <DataNoticeModal label="자세히" className="!text-[13px] !font-normal !text-haze underline-offset-2" />
           </div>
-          <HeroChat />
-          <FeatureCarousel />
-        </section>
+        </div>
 
         <section className="mt-16">
           <h2 className="text-[22px] font-bold tracking-[-0.02em]">
