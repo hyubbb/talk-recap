@@ -41,6 +41,16 @@ interface Props {
   me?: string | null;
 }
 
+const REPORT_LINKS = [
+  ["my-records", "내 기록"],
+  ["story", "줄거리"],
+  ["members", "멤버"],
+  ["chemistry", "궁합"],
+  ["mbti", "MBTI 추론"],
+  ["bag", "가방"],
+  ["awards", "어워드"],
+] as const;
+
 export function ReportView({ saved, shared, actions, me }: Props) {
   const { report, stats, members } = saved;
   const byName = new Map(members.map((m) => [m.name, m]));
@@ -122,7 +132,19 @@ export function ReportView({ saved, shared, actions, me }: Props) {
 
       {actions}
 
-      <Section title="내 기록">
+      <nav aria-label="리포트 바로가기" className="mt-8 border-y border-dusk-2 py-2">
+        <ul className="flex flex-wrap gap-x-5">
+          {REPORT_LINKS.map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`} className="inline-flex min-h-11 items-center text-[14px] font-semibold text-haze hover:text-moon">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <Section id="my-records" title="내 기록">
         <MyRecords stats={stats} members={members} me={me} />
       </Section>
 
@@ -137,7 +159,7 @@ export function ReportView({ saved, shared, actions, me }: Props) {
         </Section>
       )}
 
-      <Section title="줄거리">
+      <Section id="story" title="줄거리">
         <ol className="flex flex-col gap-4">
           {report.acts.map((a, i) => (
             <li key={i} className="flex gap-3">
@@ -160,25 +182,33 @@ export function ReportView({ saved, shared, actions, me }: Props) {
         </Section>
       )}
 
-      <Section title="멤버">
-        <div className="flex flex-col gap-4">
+      <Section id="members" title="멤버">
+        <div className="flex flex-col gap-10">
           {upto(report.members, 1).map((m) => (
-            <article key={m.name} className="overflow-hidden rounded-[var(--radius-card)] bg-dusk">
-              <div className="p-5" style={{ background: color(m.name), color: "var(--color-night)" }}>
-                <div className="flex items-center gap-2 text-[14px] font-semibold">
-                  <span className="grid size-6 place-items-center rounded-full bg-night/15 text-[12px]">
-                    {initialOf(m.name)}
-                  </span>
-                  {m.name}
+            <article key={m.name} className="border-t border-dusk-2 pt-6">
+              <header className="flex items-start gap-3">
+                <span
+                  className="mt-1 grid size-10 shrink-0 place-items-center rounded-full text-[16px] font-bold text-night"
+                  style={{ background: color(m.name) }}
+                  aria-hidden
+                >
+                  {initialOf(m.name)}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-[15px] font-semibold" style={{ color: color(m.name) }}>
+                    {m.name}
+                  </h3>
+                  <p className="mt-1 text-[26px] leading-[1.25] font-extrabold tracking-[-0.02em] text-balance sm:text-[30px]">
+                    {m.archetype}
+                  </p>
                 </div>
-                <p className="mt-2 text-[24px] leading-[1.25] font-extrabold tracking-[-0.02em]">{m.archetype}</p>
-                {m.oneLiner && <p className="mt-2 text-[15px] leading-[1.5] font-semibold opacity-80">&ldquo;{m.oneLiner}&rdquo;</p>}
-              </div>
-              <div className="flex flex-col gap-4 p-5 text-[15px] leading-[1.6]">
-                <p>{m.summary}</p>
+              </header>
+              {m.oneLiner && <p className="mt-4 text-[17px] leading-[1.6] font-semibold text-balance">{m.oneLiner}</p>}
+              <p className="mt-3 text-[15px] leading-[1.8] text-haze">{m.summary}</p>
+              <div className="mt-6 flex flex-col gap-6 text-[15px] leading-[1.6]">
                 <Phrases samples={phrasesOf(m.name)} />
-                <MoreStories scenes={m.scenes} sections={m.sections} />
                 <Evidence quotes={m.quotes} />
+                <MoreStories scenes={m.scenes} sections={m.sections} />
                 <ObjectionSlot target={`member:${m.name}`} owner={m.name} />
                 <MemberCardSave member={m} color={color(m.name)} />
               </div>
@@ -188,23 +218,21 @@ export function ReportView({ saved, shared, actions, me }: Props) {
         {more(report.members, 1, "멤버 분석")}
       </Section>
 
-      <Section title="궁합">
-        <ul className="flex flex-col gap-3">
-          {upto(pairs, 0).map((p, i) => (
-            <li key={`${p.a}-${p.b}`} className={`rounded-[var(--radius-card)] p-4 ${i === 0 ? "bg-dusk-2" : "bg-dusk"}`}>
+      <Section id="chemistry" title="궁합">
+        <PreviewList limit={1} label="궁합" entries={upto(pairs, 0).map((p, i) => (
+            <li key={`${p.a}-${p.b}`} className={i === 0 ? "rounded-[var(--radius-card)] bg-dusk p-4" : "border-b border-dusk-2 py-4"}>
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[15px] font-semibold">
                   <span style={{ color: color(p.a) }}>{p.a}</span>
                   <span className="text-haze"> × </span>
                   <span style={{ color: color(p.b) }}>{p.b}</span>
                 </p>
-                <span className="font-pixel tabular text-[18px] text-spark">{p.score}</span>
+                <span className="tabular text-[18px] font-bold text-spark">{p.score}</span>
               </div>
               <p className="mt-1 text-[14px] font-semibold">{p.label}</p>
               <p className="mt-1 text-[14px] leading-[1.55] text-haze">{p.reason}</p>
             </li>
-          ))}
-        </ul>
+        ))} />
         {more(pairs, 0, "궁합")}
       </Section>
 
@@ -229,7 +257,7 @@ export function ReportView({ saved, shared, actions, me }: Props) {
         </Section>
       )}
 
-      <Section title="MBTI 추론">
+      <Section id="mbti" title="MBTI 추론">
         <div className="flex flex-col gap-3">
           {upto(report.members, 0).map((m) => (
             <details key={m.name} className="rounded-[var(--radius-card)] bg-dusk p-4">
@@ -264,7 +292,7 @@ export function ReportView({ saved, shared, actions, me }: Props) {
         {more(report.members, 0, "MBTI 추론")}
       </Section>
 
-      <Section title="What's in my bag">
+      <Section id="bag" title="What's in my bag">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {upto(report.members, 1).map((m) => (
             <BagItem key={m.name} member={m} color={color(m.name)} />
@@ -273,24 +301,22 @@ export function ReportView({ saved, shared, actions, me }: Props) {
         {more(report.members, 1, "가방")}
       </Section>
 
-      <Section title="어워드">
-        <ul className="flex flex-col gap-3">
-          {upto(report.awards, 2).map((a, i) => (
-            <li key={a.title} className="flex flex-col gap-2 rounded-[var(--radius-card)] bg-dusk p-4">
+      <Section id="awards" title="어워드">
+        <PreviewList limit={2} label="어워드" entries={upto(report.awards, 2).map((a, i) => (
+            <li key={a.title} className="flex flex-col gap-2 border-b border-dusk-2 py-4">
               <p className="font-pixel text-[14px] text-spark">{a.title}</p>
               <p className="mt-1 text-[17px] font-bold" style={{ color: color(a.winner) }}>
                 {a.winner}
               </p>
               <p className="mt-1 text-[14px] leading-[1.55] text-haze">{a.reason}</p>
               {a.quotes.length > 0 && (
-                <div className="rounded-[14px] bg-dusk-2 px-4 py-3">
+                <div className="mt-1">
                   <QuoteList quotes={a.quotes} />
                 </div>
               )}
               <ObjectionSlot target={`award:${i}`} owner={a.winner} />
             </li>
-          ))}
-        </ul>
+        ))} />
         {more(report.awards, 2, "어워드")}
       </Section>
 
@@ -317,67 +343,85 @@ function CountedNote() {
   return <p className="mt-3 text-[12px] text-haze">AI가 아니라 대화에서 직접 센 숫자예요</p>;
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-12">
+    <section id={id} tabIndex={id ? -1 : undefined} className="mt-12 scroll-mt-5">
       <h2 className="mb-4 text-[22px] font-bold tracking-[-0.02em]">{title}</h2>
       {children}
     </section>
   );
 }
 
+function PreviewList({ entries, limit, label }: { entries: React.ReactNode[]; limit: number; label: string }) {
+  if (!entries.length) return null;
+  return (
+    <>
+      <ul>{entries.slice(0, limit)}</ul>
+      {entries.length > limit && (
+        <details className="mt-2">
+          <summary className="min-h-11 cursor-pointer py-3 text-[14px] font-semibold text-haze hover:text-moon">
+            {label} {entries.length - limit}개 더 보기
+          </summary>
+          <ul>{entries.slice(limit)}</ul>
+        </details>
+      )}
+    </>
+  );
+}
+
 function Evidence({ quotes }: { quotes: Quote[] }) {
   if (!quotes.length) return null;
   return (
-    <details className="rounded-[14px] bg-dusk-2 px-4 py-3">
-      <summary className="cursor-pointer text-[13px] font-semibold text-haze">근거 {quotes.length}개 보기</summary>
-      <div className="mt-2">
-        <QuoteList quotes={quotes} />
-      </div>
-    </details>
+    <div>
+      <p className="mb-3 text-[14px] font-semibold">대화 속 근거</p>
+      <QuoteList quotes={quotes.slice(0, 1)} />
+      {quotes.length > 1 && (
+        <details className="mt-3">
+          <summary className="w-fit cursor-pointer py-2 text-[14px] font-semibold text-haze hover:text-moon">
+            근거 {quotes.length - 1}개 더 보기
+          </summary>
+          <div className="mt-2">
+            <QuoteList quotes={quotes.slice(1)} />
+          </div>
+        </details>
+      )}
+    </div>
   );
 }
 
 /** 명장면·꼭지는 카드가 길어지지 않게 "더보기"를 눌러야 펼친다 */
 function MoreStories({ scenes, sections }: { scenes: StoryBlock[]; sections: StoryBlock[] }) {
-  const [open, setOpen] = useState(false);
   const count = scenes.length + sections.length;
   if (!count) return null;
   return (
-    <>
-      {open && (
-        <>
-          {scenes.map((b, i) => (
-            <StoryCard key={`scene-${i}`} label="명장면" block={b} />
-          ))}
-          {sections.map((b, i) => (
-            <StoryCard key={`sec-${i}`} block={b} />
-          ))}
-        </>
-      )}
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="h-11 cursor-pointer rounded-[14px] border border-dusk-2 text-[14px] font-bold text-moon hover:bg-dusk-2"
-      >
-        {open ? "접기" : `명장면·이야기 ${count}개 더보기`}
-      </button>
-    </>
+    <details className="group border-y border-dusk-2">
+      <summary className="min-h-11 cursor-pointer py-3 text-[14px] font-semibold hover:text-spark">
+        <span className="group-open:hidden">명장면·이야기 {count}개 더 보기</span>
+        <span className="hidden group-open:inline">명장면·이야기 접기</span>
+      </summary>
+      <div className="flex flex-col gap-6 pt-2 pb-5">
+        {scenes.map((b, i) => (
+          <StoryCard key={`scene-${i}`} label="명장면" block={b} />
+        ))}
+        {sections.map((b, i) => (
+          <StoryCard key={`sec-${i}`} block={b} />
+        ))}
+      </div>
+    </details>
   );
 }
 
 /** 명장면·꼭지: 제목 + 이야기 + 그 장면 원문 */
 function StoryCard({ label, block }: { label?: string; block: StoryBlock }) {
   return (
-    <section className="rounded-[14px] bg-dusk-2 p-4">
-      <h3 className="text-[14px] font-bold text-spark">
+    <section>
+      <h4 className="text-[16px] font-bold text-moon">
         {label && <span className="mr-1.5 text-haze">{label}</span>}
         {block.title}
-      </h3>
-      <p className="mt-1.5 text-[15px] leading-[1.6]">{block.text}</p>
+      </h4>
+      <p className="mt-2 text-[15px] leading-[1.8] text-haze">{block.text}</p>
       {block.quotes.length > 0 && (
-        <div className="mt-3 border-t border-night/60 pt-3">
+        <div className="mt-3">
           <QuoteList quotes={block.quotes} />
         </div>
       )}
@@ -392,26 +436,26 @@ function Phrases({ samples }: { samples: PhraseSample[] }) {
   const cur = open === null ? null : samples[open];
   return (
     <div>
-      <p className="text-[13px] font-semibold text-haze">말버릇</p>
-      <ul className="mt-2 flex flex-wrap gap-1.5">
+      <p className="text-[14px] font-semibold">말버릇</p>
+      <ul className="mt-3 flex flex-wrap gap-2">
         {samples.map((p, i) => (
-          <li key={p.text}>
+          <li key={p.text} className="max-w-full">
             <button
               type="button"
               disabled={!p.context}
               onClick={() => setOpen(open === i ? null : i)}
               aria-pressed={open === i}
-              className={`rounded-full px-3 py-1.5 text-[14px] transition disabled:cursor-default ${open === i ? "bg-spark text-spark-ink" : "bg-dusk-2"}`}
+              className={`min-h-11 max-w-full cursor-pointer rounded-[10px] border px-3 py-2 text-left text-[14px] transition-colors disabled:cursor-default ${open === i ? "border-spark bg-spark text-spark-ink" : "border-dusk-2 enabled:hover:border-haze"}`}
             >
               <span className="font-semibold">&ldquo;{p.text}&rdquo;</span>
-              <span className="tabular ml-1.5 text-[12px] opacity-70">×{p.count.toLocaleString()}</span>
+              <span className="tabular ml-1.5 inline-block text-[12px] opacity-70">×{p.count.toLocaleString()}</span>
             </button>
           </li>
         ))}
       </ul>
       {cur?.context && <ContextView block={cur.context} />}
       {samples.some((p) => p.context) && open === null && (
-        <p className="mt-1.5 text-[12px] text-haze">누르면 실제로 쓴 장면이 보여요</p>
+        <p className="mt-2 text-[12px] text-haze">말버릇을 누르면 실제로 쓴 장면이 보여요</p>
       )}
     </div>
   );

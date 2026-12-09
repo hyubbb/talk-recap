@@ -1,11 +1,13 @@
+import { HAZE, MOON } from "../ui/colors";
+
 /**
  * What's in my bag 픽셀 아이콘. 10×10 격자 문자열, 글자 하나가 픽셀 하나.
  * 상표 로고는 그리지 않는다. 색은 PALETTE 글자로만 고른다.
  */
 export const PALETTE: Record<string, string> = {
   k: "#2a2340", // 외곽선
-  w: "#f3efff",
-  g: "#a9a3c9",
+  w: MOON,
+  g: HAZE,
   s: "#6b6790",
   y: "#ffc53d",
   r: "#ff6b5e",

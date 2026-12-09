@@ -5,6 +5,7 @@ import type { RoomStats } from "../kakao/stats";
 import { ghostRanking, summonRanking } from "../kakao/records";
 import type { StoryBlock } from "../llm/schema";
 import { quoteKey, type ContextBlock } from "../report/context";
+import { MOON, NIGHT } from "../ui/colors";
 
 export type SlideKind =
   | "opening"
@@ -45,7 +46,6 @@ export interface Slide {
 }
 
 const SPARK = "#ffc53d";
-const NIGHT = "#17142e";
 
 /**
  * 스토리 슬라이드 순서 (docs/PRD.md). 기본 12종, 멤버 아키타입은 1인 1장.
@@ -163,10 +163,10 @@ export function relatedWords(slide: Slide, saved: SavedReport): string[] {
 /** 배경색 위에 올릴 글자색 (밝은 배경이면 night) */
 export function inkOn(bg: string): string {
   const hex = bg.replace("#", "");
-  if (hex.length !== 6) return "#f3efff";
+  if (hex.length !== 6) return MOON;
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum > 0.45 ? NIGHT : "#f3efff";
+  return lum > 0.45 ? NIGHT : MOON;
 }
 
 /**

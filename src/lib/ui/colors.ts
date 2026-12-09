@@ -1,3 +1,8 @@
+// CSS @theme과 같은 값. 이미지 렌더러와 스토리 색 계산에서도 사용한다.
+export const NIGHT = "#101620";
+export const MOON = "#f3f5f7";
+export const HAZE = "#aab8c7";
+
 /** 멤버 고유색: 다크 배경 위에서 4.5:1 이상 나오도록 고른 8색 */
 export const MEMBER_COLORS = [
   "#FF6B5E", // coral

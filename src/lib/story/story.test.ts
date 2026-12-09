@@ -106,8 +106,8 @@ describe("buildSlides", () => {
   });
 
   it("배경이 밝으면 어두운 글자", () => {
-    expect(inkOn("#ffc53d")).toBe("#17142e");
-    expect(inkOn("#17142e")).toBe("#f3efff");
+    expect(inkOn("#ffc53d")).toBe("#101620");
+    expect(inkOn("#101620")).toBe("#f3f5f7");
   });
 });
 

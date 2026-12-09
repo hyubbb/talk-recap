@@ -65,7 +65,7 @@ export function RangePicker({ onChange }: { onChange: (range: DateRange | null) 
         )}
       </div>
 
-      <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div className="mt-4 grid gap-2 min-[380px]:grid-cols-2">
         <label className="flex flex-col gap-1 text-[12px] text-haze">
           시작일
           <input
@@ -74,10 +74,9 @@ export function RangePicker({ onChange }: { onChange: (range: DateRange | null) 
             min={toInput(first)}
             max={toInput(cur.to)}
             onChange={(e) => e.target.value && apply({ from: Date.parse(e.target.value), to: cur.to })}
-            className="h-11 rounded-[12px] bg-dusk-2 px-3 text-[15px] text-moon [color-scheme:dark]"
+            className="h-11 w-full min-w-0 rounded-[12px] bg-dusk-2 px-3 text-[15px] text-moon [color-scheme:dark]"
           />
         </label>
-        <span className="mt-5 text-haze">~</span>
         <label className="flex flex-col gap-1 text-[12px] text-haze">
           종료일
           <input
@@ -86,7 +85,7 @@ export function RangePicker({ onChange }: { onChange: (range: DateRange | null) 
             min={toInput(cur.from)}
             max={toInput(last)}
             onChange={(e) => e.target.value && apply({ from: cur.from, to: Date.parse(e.target.value) + DAY - 1 })}
-            className="h-11 rounded-[12px] bg-dusk-2 px-3 text-[15px] text-moon [color-scheme:dark]"
+            className="h-11 w-full min-w-0 rounded-[12px] bg-dusk-2 px-3 text-[15px] text-moon [color-scheme:dark]"
           />
         </label>
       </div>

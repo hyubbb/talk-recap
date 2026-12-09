@@ -22,7 +22,7 @@ export const MemberCard = forwardRef<HTMLDivElement, { member: Member; color: st
       style={{ background: color, color: ink }}
     >
       <div className="flex items-center gap-2 text-[15px] font-semibold">
-        <span className="grid size-7 place-items-center rounded-full text-[13px]" style={{ background: "#17142e26" }}>
+        <span className="grid size-7 place-items-center rounded-full bg-night/15 text-[13px]">
           {initialOf(member.name)}
         </span>
         {member.name}

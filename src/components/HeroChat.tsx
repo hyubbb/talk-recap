@@ -10,7 +10,7 @@ const LINES: { who: string; color: number; text: string }[] = [
 
 export function HeroChat() {
   return (
-    <div className="mt-8 rounded-[24px] bg-dusk p-4" aria-label="분석 예시">
+    <div className="mt-10 border-y border-dusk-2 py-5" aria-label="분석 예시">
       <ul className="flex flex-col gap-3">
         {LINES.map((l, i) => (
           <li key={i} className="bubble-in" style={{ animationDelay: `${i * 220}ms` }}>

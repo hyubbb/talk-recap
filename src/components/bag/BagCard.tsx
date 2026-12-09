@@ -22,11 +22,11 @@ export const BagCard = forwardRef<HTMLDivElement, { member: Member; color: strin
       <p className="font-pixel text-[13px] opacity-80">WHAT&apos;S IN MY BAG</p>
       <p className="mt-1 text-[22px] leading-[1.2] font-extrabold tracking-[-0.02em]">{member.name}</p>
       <div className="mt-3 flex items-center gap-2">
-        <span className="font-pixel rounded-full px-3 py-1 text-[12px]" style={{ background: "#17142e", color: "#f3efff" }}>
+        <span className="font-pixel rounded-full bg-night px-3 py-1 text-[12px] text-moon">
           {clean(member.bag.bag) || "가방"}
         </span>
       </div>
-      <ul className="mt-[5%] grid flex-1 grid-cols-3 content-start gap-x-2 gap-y-3 rounded-[16px] p-3" style={{ background: "#17142e22" }}>
+      <ul className="mt-[5%] grid flex-1 grid-cols-3 content-start gap-x-2 gap-y-3 rounded-[16px] bg-night/15 p-3">
         {items.map((it, i) => (
           <li key={i} className="flex flex-col items-center gap-1 text-center">
             <span className="grid place-items-center rounded-[10px] bg-moon/90 p-1.5">
