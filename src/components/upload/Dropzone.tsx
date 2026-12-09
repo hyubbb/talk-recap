@@ -5,9 +5,16 @@ import { useRef, useState } from "react";
 export function Dropzone({ onFiles, busy }: { onFiles: (files: File[]) => void; busy: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  const [fileError, setFileError] = useState("");
 
   const take = (list: FileList | null) => {
-    const files = [...(list ?? [])].filter((f) => /\.(zip|txt|csv)$/i.test(f.name));
+    if (busy || !list?.length) return;
+    const files = [...list].filter((f) => /\.(zip|txt|csv)$/i.test(f.name));
+    setFileError(files.length === list.length
+      ? ""
+      : files.length
+        ? "ZIP, TXT, CSV 파일만 읽었어요. 다른 파일은 제외했어요."
+        : "ZIP, TXT, CSV 파일을 골라 주세요.");
     if (files.length) onFiles(files);
   };
 
@@ -45,8 +52,12 @@ export function Dropzone({ onFiles, busy }: { onFiles: (files: File[]) => void; 
         multiple
         accept=".zip,.txt,.csv"
         className="hidden"
-        onChange={(e) => take(e.target.files)}
+        onChange={(e) => {
+          take(e.target.files);
+          e.target.value = "";
+        }}
       />
+      {fileError && <p className="mt-3 text-[14px] text-danger" role="alert">{fileError}</p>}
     </div>
   );
 }

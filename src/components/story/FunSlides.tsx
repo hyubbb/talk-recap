@@ -7,6 +7,7 @@ import { ghostRanking, summonRanking, waitLabel } from "@/lib/kakao/records";
 import { replayScene, topOrigin, topResponders, type Slide } from "@/lib/story/slides";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Big, Count, Hero, Line, clock, delay, md, n } from "./parts";
+import { NIGHT } from "@/lib/ui/colors";
 
 const SPARK = "#ffc53d";
 
@@ -376,7 +377,7 @@ function Replay({
               </span>
               <span
                 className={`max-w-[85%] px-3.5 py-2 text-[16px] leading-[1.4] font-semibold ${right ? "rounded-[18px] rounded-br-[4px]" : "rounded-[18px] rounded-bl-[4px]"}`}
-                style={i === focus ? { background: SPARK, color: "#17142e" } : { background: `${ink}22` }}
+                style={i === focus ? { background: SPARK, color: NIGHT } : { background: `${ink}22` }}
               >
                 {l.text}
               </span>

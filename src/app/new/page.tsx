@@ -217,7 +217,7 @@ export default function NewPage() {
       <DataNoticeModal className="mt-2 self-start" />
 
       <div className="mt-6">
-        <Dropzone onFiles={onFiles} busy={phase.kind === "working"} />
+        <Dropzone onFiles={onFiles} busy={phase.kind === "working" || running} />
       </div>
       {!meta && payError && (
         <p className="mt-4 rounded-[14px] bg-dusk p-4 text-[14px] text-danger" role="alert">

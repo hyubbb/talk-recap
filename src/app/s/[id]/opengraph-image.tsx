@@ -2,15 +2,12 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getSharedReport } from "@/lib/share/repo";
+import { HAZE, MOON, NIGHT } from "@/lib/ui/colors";
 
 export const alt = "Talk Recap 결과 미리보기";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// globals.css @theme 토큰과 같은 값 (next/og는 CSS 변수를 읽지 못한다)
-const NIGHT = "#17142e";
-const MOON = "#f3efff";
-const HAZE = "#a9a3c9";
 const SPARK = "#ffc53d";
 
 const fontPath = (f: string) => join(process.cwd(), "node_modules/pretendard/dist/public/static", f);

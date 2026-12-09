@@ -35,9 +35,6 @@ export default function Home() {
             속까지. 모든 분석에는 실제 대화 한 줄이 근거로 붙어요.
           </p>
 
-          <HeroChat />
-          <FeatureCarousel />
-
           <Link
             href="/new"
             className="mt-8 flex h-14 w-full items-center justify-center rounded-[16px] bg-spark text-[17px] font-bold text-spark-ink transition active:scale-[0.99]"
@@ -55,6 +52,8 @@ export default function Home() {
             <span>대화 파일은 브라우저에서만 읽고, 서버에 저장하지 않아요.</span>
             <DataNoticeModal label="자세히" className="!text-[13px] !font-normal !text-haze underline-offset-2" />
           </div>
+          <HeroChat />
+          <FeatureCarousel />
         </section>
 
         <section className="mt-16">

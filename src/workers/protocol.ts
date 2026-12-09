@@ -18,7 +18,7 @@ export type WorkerRequest =
       aliases: Record<string, string[]>;
       range: DateRange | null;
     }
-  | { type: "chunkTexts"; groups: MemberGroup[]; range: DateRange | null }
+  | { type: "chunkTexts"; groups: MemberGroup[]; aliases: Record<string, string[]>; range: DateRange | null }
   | {
       /** 분석이 끝난 뒤: 결과에 쓰인 인용의 앞뒤 대화, 말버릇을 쓴 장면 */
       type: "contexts";
@@ -62,6 +62,7 @@ export type WorkerResponse =
   | { type: "progress"; step: "reading" | "parsing" | "stats" }
   | { type: "parsed"; meta: ParseMeta; groups: MemberGroup[]; stats: RoomStats; chunks: ChunkMeta[] }
   | { type: "recomputed"; stats: RoomStats; chunks: ChunkMeta[]; rangeCount: number }
-  | { type: "chunkTexts"; chunks: ChunkText[] }
+  | { type: "chunkTexts"; chunks: ChunkText[]; stats: RoomStats }
+  | { type: "chunkTextsError"; message: string }
   | { type: "contexts"; contexts: ContextMap; phrases: Record<string, PhraseSample[]> }
   | { type: "error"; message: string };

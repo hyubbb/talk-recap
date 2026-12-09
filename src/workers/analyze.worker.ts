@@ -85,7 +85,11 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
       const include = new Set(req.groups.filter((g) => !g.isBot).flatMap((g) => g.names));
       const nameOf = new Map(req.groups.flatMap((g) => g.names.map((n) => [n, g.displayName] as const)));
       const chunks = chunkMessages(picked, (a) => (include.has(a) ? nameOf.get(a) ?? a : null));
-      post({ type: "chunkTexts", chunks: chunks.map((c) => ({ index: c.index, start: c.start, end: c.end, text: c.text })) });
+      post({
+        type: "chunkTexts",
+        chunks: chunks.map((c) => ({ index: c.index, start: c.start, end: c.end, text: c.text })),
+        stats: computeStats(picked, req.groups, req.aliases),
+      });
     } else if (req.type === "contexts") {
       const picked = inRange(req.range);
       const include = new Set(req.groups.filter((g) => !g.isBot).flatMap((g) => g.names));
@@ -100,6 +104,9 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
       post({ type: "recomputed", ...summarize(req.groups, req.aliases, req.range) });
     }
   } catch (err) {
-    post({ type: "error", message: err instanceof Error ? err.message : String(err) });
+    post({
+      type: req.type === "chunkTexts" ? "chunkTextsError" : "error",
+      message: err instanceof Error ? err.message : String(err),
+    });
   }
 };

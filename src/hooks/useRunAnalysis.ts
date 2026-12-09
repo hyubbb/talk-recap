@@ -4,16 +4,15 @@ import { useSetAtom, useStore } from "jotai";
 import { useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { analysisAtom, type ChunkRun } from "@/state/analysis";
-import { groupsAtom, rangeAtom, statsAtom } from "@/state/upload";
+import { aliasesAtom, groupsAtom, rangeAtom } from "@/state/upload";
 import { dictionaryWords, periodLabel, statsDigest } from "@/lib/report/digest";
 import { newReportId, saveReport } from "@/lib/report/storage";
 import { memberColor } from "@/lib/ui/colors";
 import type { ChunkNotes, Report } from "@/lib/llm/schema";
-import type { ChunkText, DateRange } from "@/workers/protocol";
-import type { MemberGroup } from "@/lib/kakao/members";
+import type { ChunkText } from "@/workers/protocol";
 import { reportQuotes } from "@/lib/report/context";
 import { requireCompleteChunks } from "@/lib/analysis/completion";
-import type { ContextRequest, ContextResult } from "@/hooks/useAnalyzeWorker";
+import type { AnalysisInput, AnalysisSnapshot, ContextRequest, ContextResult } from "@/hooks/useAnalyzeWorker";
 import {
   finishPending,
   loadProgress,
@@ -51,7 +50,7 @@ const runKey = (t: ChunkText, total: number) => `${total}:${t.index}:${t.start}:
  * 결제한 분석은 이 브라우저 IndexedDB에도 남겨서, 새로고침해도 같은 결제로 이어서 한다.
  */
 export function useRunAnalysis(
-  chunkTexts: (groups: MemberGroup[], range: DateRange | null) => Promise<ChunkText[]>,
+  chunkTexts: (input: AnalysisInput) => Promise<AnalysisSnapshot>,
   contexts?: (req: ContextRequest) => Promise<ContextResult>,
 ) {
   const store = useStore();
@@ -65,10 +64,10 @@ export function useRunAnalysis(
       const auth = orderHeaders(order);
       // 멤버 확인에서 바꾼 이름(displayName)이 구간 원문·결과·스토리·퀴즈 전체에 쓰인다. 빈 이름은 원래 이름으로
       const groups = store.get(groupsAtom).map((g) => ({ ...g, displayName: g.displayName.trim() || g.names[0] }));
-      const stats = store.get(statsAtom)!;
+      const range = store.get(rangeAtom);
       const people = groups.filter((g) => !g.isBot);
       const names = people.map((g) => g.displayName);
-      const texts = await chunkTexts(groups, store.get(rangeAtom));
+      const { chunks: texts, stats } = await chunkTexts({ groups, aliases: store.get(aliasesAtom), range });
       const total = texts.length;
       const allKey = texts.map((t) => runKey(t, total)).join("|");
 
@@ -183,7 +182,7 @@ export function useRunAnalysis(
           phrases: stats.members.find((m) => m.id === p.id)?.catchphrases ?? [],
         }));
         extra = await Promise.race([
-          contexts({ groups, range: store.get(rangeAtom), quotes: reportQuotes(synth.report), phraseMembers }),
+          contexts({ groups, range, quotes: reportQuotes(synth.report), phraseMembers }),
           new Promise<null>((res) => setTimeout(() => res(null), 15_000)),
         ]).catch(() => null);
       }

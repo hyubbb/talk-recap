@@ -77,8 +77,8 @@
 
 | 요소 | 규칙 |
 | --- | --- |
-| 배경 | night `#17142e` (새벽 세 시의 단톡방), 표면 dusk `#221e40`·`#2c2752` |
-| 글자 | moon `#f3efff`, 보조 haze `#a9a3c9` |
+| 배경 | night `#101620` (새벽 세 시의 단톡방), 표면 dusk `#1a2430`·`#273445` |
+| 글자 | moon `#f3f5f7`, 보조 haze `#aab8c7` |
 | 강조 | spark `#ffc53d` 하나만. 나머지 색은 멤버 고유색 8색 |
 | 타이포 | Pretendard. 디스플레이 32~44 extrabold/black, 본문 15~17. 숫자는 `tabular` |
 | 포인트 폰트 | Galmuri(`font-pixel`). 어워드·인마이백·랭킹 번호에만 |

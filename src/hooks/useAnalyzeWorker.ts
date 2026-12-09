@@ -13,7 +13,7 @@ import {
   statsAtom,
 } from "@/state/upload";
 import type { MemberGroup } from "@/lib/kakao/members";
-import type { ChunkText, DateRange, WorkerRequest, WorkerResponse } from "@/workers/protocol";
+import type { DateRange, WorkerRequest, WorkerResponse } from "@/workers/protocol";
 import type { ContextMap, PhraseSample } from "@/lib/report/context";
 
 export interface ContextResult {
@@ -21,11 +21,13 @@ export interface ContextResult {
   phrases: Record<string, PhraseSample[]>;
 }
 export type ContextRequest = Omit<Extract<WorkerRequest, { type: "contexts" }>, "type">;
+export type AnalysisInput = Omit<Extract<WorkerRequest, { type: "chunkTexts" }>, "type">;
+export type AnalysisSnapshot = Extract<WorkerResponse, { type: "chunkTexts" }>;
 
 /** 파싱·통계 워커를 붙잡고, 결과를 jotai 상태로 흘려보낸다. */
 export function useAnalyzeWorker() {
   const workerRef = useRef<Worker | null>(null);
-  const pendingTexts = useRef<((c: ChunkText[]) => void) | null>(null);
+  const pendingTexts = useRef<{ resolve: (snapshot: AnalysisSnapshot) => void; reject: (error: Error) => void } | null>(null);
   const pendingContexts = useRef<((c: ContextResult) => void) | null>(null);
   const setPhase = useSetAtom(phaseAtom);
   const setMeta = useSetAtom(metaAtom);
@@ -57,7 +59,10 @@ export function useAnalyzeWorker() {
         pendingContexts.current?.({ contexts: msg.contexts, phrases: msg.phrases });
         pendingContexts.current = null;
       } else if (msg.type === "chunkTexts") {
-        pendingTexts.current?.(msg.chunks);
+        pendingTexts.current?.resolve(msg);
+        pendingTexts.current = null;
+      } else if (msg.type === "chunkTextsError") {
+        pendingTexts.current?.reject(new Error(msg.message));
         pendingTexts.current = null;
       } else if (msg.type === "error") setPhase({ kind: "error", message: msg.message });
     };
@@ -83,10 +88,10 @@ export function useAnalyzeWorker() {
 
   /** 분석 시작 직전에만 구간 원문을 받는다 */
   const chunkTexts = useCallback(
-    (groups: MemberGroup[], range: DateRange | null) =>
-      new Promise<ChunkText[]>((resolve) => {
-        pendingTexts.current = resolve;
-        send({ type: "chunkTexts", groups, range });
+    (input: AnalysisInput) =>
+      new Promise<AnalysisSnapshot>((resolve, reject) => {
+        pendingTexts.current = { resolve, reject };
+        send({ type: "chunkTexts", ...input });
       }),
     [],
   );
