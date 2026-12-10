@@ -2,7 +2,7 @@
 
 import { useAtomValue } from "jotai";
 import { chunksAtom, peopleAtom, statsAtom } from "@/state/upload";
-import { memberColor } from "@/lib/ui/colors";
+import { memberColor, memberLabelColor } from "@/lib/ui/colors";
 
 const fmtDate = (ts: number) => {
   const d = new Date(ts);
@@ -67,7 +67,7 @@ export function StatsPreview() {
         <ul className="mt-3 flex flex-col gap-2.5">
           {stats.members.map((m) => (
             <li key={m.id} className="flex items-start gap-3 text-[14px]">
-              <span className="w-16 shrink-0 truncate font-semibold" style={{ color: who.get(m.id)?.color }}>
+              <span className="w-16 shrink-0 truncate font-semibold" style={{ color: memberLabelColor(who.get(m.id)?.color) }}>
                 {who.get(m.id)?.name.split(/\s+/).at(-1)}
               </span>
               <span className="flex flex-wrap gap-1.5">

@@ -128,6 +128,7 @@ node scripts/make-sample.mjs > fixtures/sample-kakao.txt  # 가짜 샘플 대화
 - `OPENAI_CHUNK_MODEL`(구간 분석, 여러 번 호출)은 저렴한 모델, `OPENAI_SYNTH_MODEL`(종합, 1번)은 좋은 모델을 권장해요.
 - 결과는 분석한 브라우저(localStorage)에 저장되고, 공유 링크를 만들면 Supabase에 30일 저장돼요.
 - Supabase·Vercel·토스페이 설정은 [`docs/SETUP.md`](docs/SETUP.md)에 있어요.
+- 토스 미니앱 번들과 인앱 결제 준비는 [앱인토스 출시 가이드](docs/APPS_IN_TOSS.md)를 참고해요.
 
 ### 지원하는 카카오톡 내보내기 형식
 

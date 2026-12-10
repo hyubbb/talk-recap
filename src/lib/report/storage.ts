@@ -23,10 +23,11 @@ export interface SavedReport {
 const KEY = (id: string) => storeKey("report", id);
 const REPORT_PREFIX = `${STORE_PREFIX}report:`;
 
-export function saveReport(r: SavedReport): void {
+export function saveReport(r: SavedReport, durable = false): void {
   try {
     localStorage.setItem(KEY(r.id), JSON.stringify(r));
   } catch {
+    if (durable) throw new Error("결과를 저장할 공간이 부족해요. 저장 공간을 확보한 뒤 다시 시도해 주세요.");
     // 저장 공간이 없으면 세션에만 남긴다
     sessionStorage.setItem(KEY(r.id), JSON.stringify(r));
   }

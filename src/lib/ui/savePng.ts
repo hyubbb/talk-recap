@@ -17,6 +17,7 @@ export async function saveNodeAsPng(
     height: number;
     fileName: string;
     filter?: (n: HTMLElement) => boolean;
+    deliver?: (file: File) => Promise<void>;
     /** true면 저장 이미지 맨 아래에 로고 띠를 붙인다 (화면의 카드에는 로고 없음, 내용과 겹치지 않음) */
     footer?: boolean;
   },
@@ -43,6 +44,11 @@ export async function saveNodeAsPng(
   }
   if (!blob) throw new Error("이미지를 만들지 못했어요.");
   const file = new File([blob], opts.fileName, { type: "image/png" });
+
+  if (opts.deliver) {
+    await opts.deliver(file);
+    return "shared";
+  }
 
   if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
     try {

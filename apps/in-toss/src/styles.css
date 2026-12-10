@@ -1,0 +1,53 @@
+@import "../../../src/app/globals.css";
+@source "../../../src/components";
+@source "./";
+
+/* The embedded app maps the shared semantic palette to Toss's light surface. */
+@theme {
+  --color-night: #ffffff;
+  --color-dusk: #f2f4f6;
+  --color-dusk-2: #e5e8eb;
+  --color-moon: #191f28;
+  --color-haze: #6b7684;
+  --color-spark: #1761ce;
+  --color-spark-ink: #ffffff;
+  --color-danger: #d32f2f;
+}
+:root {
+  color-scheme: light;
+  --member-label-intensity: 52%;
+}
+body {
+  margin: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+button,
+a,
+input,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+.ait-button {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  padding: 12px 18px;
+  background: var(--color-spark);
+  color: var(--color-spark-ink);
+  font-weight: 700;
+  width: 100%;
+}
+.ait-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ait-secondary {
+  background: var(--color-dusk);
+  color: var(--color-moon);
+}

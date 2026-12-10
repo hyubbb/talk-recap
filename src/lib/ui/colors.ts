@@ -19,6 +19,10 @@ export function memberColor(index: number): string {
   return MEMBER_COLORS[index % MEMBER_COLORS.length];
 }
 
+export function memberLabelColor(color = "var(--color-haze)"): string {
+  return `color-mix(in srgb, ${color} var(--member-label-intensity, 100%), var(--color-moon))`;
+}
+
 /** 칩에 함께 보여줄 이니셜 (색만으로 구분하지 않기 위해) */
 export function initialOf(name: string): string {
   const parts = name.trim().split(/\s+/);
