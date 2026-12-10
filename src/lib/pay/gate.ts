@@ -4,6 +4,7 @@ import { getOrder, ownsOrder, syncOrder } from "./repo";
 import { isValidOrderNo } from "./order";
 import { BUDGET_ERRORS, budgetFor } from "./usage";
 import { DAY_MS } from "@/lib/legal/business";
+import { checkAitPayment } from "@/lib/ait/gate";
 
 /** 결제 한 번으로 분석(구간 여러 개 + 재시도 + 종합)을 끝낼 수 있는 시간 */
 const ANALYSIS_WINDOW_MS = 3 * 60 * 60 * 1000;
@@ -22,6 +23,7 @@ export type AnalysisUse = { kind: "chunk"; bytes: number; start: number; end: nu
  */
 export async function checkAnalysisPayment(req: Request, use: AnalysisUse): Promise<Response | null> {
   const orderNo = req.headers.get("x-order");
+  if (orderNo?.startsWith("AIT-")) return checkAitPayment(req, use);
   if (!orderNo) return paymentEnforced() ? Response.json({ error: "결제 후 분석할 수 있어요." }, { status: 402 }) : null;
   const deny = (error: string) => Response.json({ error }, { status: 402 });
   if (!isValidOrderNo(orderNo)) return deny("주문을 찾을 수 없어요.");

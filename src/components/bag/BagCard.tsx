@@ -19,7 +19,7 @@ export const BagCard = forwardRef<HTMLDivElement, { member: Member; color: strin
       className="relative flex aspect-[4/5] w-full flex-col overflow-hidden rounded-[var(--radius-card)] p-[6%]"
       style={{ background: color, color: ink }}
     >
-      <p className="font-pixel text-[13px] opacity-80">WHAT&apos;S IN MY BAG</p>
+      <p className="font-pixel text-[13px] opacity-80">WHAT&apos;S IN MY BAG · AI 분석</p>
       <p className="mt-1 text-[22px] leading-[1.2] font-extrabold tracking-[-0.02em]">{member.name}</p>
       <div className="mt-3 flex items-center gap-2">
         <span className="font-pixel rounded-full bg-night px-3 py-1 text-[12px] text-moon">

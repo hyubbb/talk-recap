@@ -52,6 +52,8 @@ const runKey = (t: ChunkText, total: number) => `${total}:${t.index}:${t.start}:
 export function useRunAnalysis(
   chunkTexts: (input: AnalysisInput) => Promise<AnalysisSnapshot>,
   contexts?: (req: ContextRequest) => Promise<ContextResult>,
+  analysisBase = "/api/analyze",
+  onSaved?: (order: NonNullable<PaidOrder>, reportId: string) => Promise<void>,
 ) {
   const store = useStore();
   const setState = useSetAtom(analysisAtom);
@@ -86,9 +88,9 @@ export function useRunAnalysis(
       }
       // 예전에 일부 구간만으로 만든 종합 결과는 재사용하지 않고 빠진 구간부터 다시 분석한다.
       if (savedSynth && texts.some((t) => !saved.has(t.index))) savedSynth = null;
-      const remember = (t: ChunkText, c: ChunkCheckpoint) => {
+      const remember = async (t: ChunkText, c: ChunkCheckpoint) => {
         memo.current.set(runKey(t, total), c);
-        if (order) saveChunkProgress(order.orderNo, c).catch(() => {});
+        if (order) await saveChunkProgress(order.orderNo, c).catch(() => {});
       };
 
       let runs: ChunkRun[] = texts.map((t) => {
@@ -125,12 +127,12 @@ export function useRunAnalysis(
             update(t.index, { status: "running", tries: attempt });
             try {
               const r = await postJson<{ notes: ChunkNotes; dropped: number; usage: typeof usage; provider: string }>(
-                "/api/analyze/chunk",
+                `${analysisBase}/chunk`,
                 { index: t.index, total, period: `${md(t.start)}~${md(t.end)}`, members: names, text: t.text, start: t.start, end: t.end },
                 auth,
               );
               notes[t.index] = r.notes;
-              remember(t, { index: t.index, total, notes: r.notes, dropped: r.dropped, usage: r.usage, provider: r.provider });
+              await remember(t, { index: t.index, total, notes: r.notes, dropped: r.dropped, usage: r.usage, provider: r.provider });
               dropped += r.dropped;
               usage.input += r.usage.input;
               usage.output += r.usage.output;
@@ -158,7 +160,7 @@ export function useRunAnalysis(
       } else {
         setState({ kind: "running", stage: "synth", chunks: runs, startedAt });
         const nameOf = new Map(people.map((p) => [p.id, p.displayName]));
-        const r = await postJson<{ report: Report; usage: typeof usage; provider: string }>("/api/analyze/synthesize", {
+        const r = await postJson<{ report: Report; usage: typeof usage; provider: string }>(`${analysisBase}/synthesize`, {
           period: periodLabel(stats),
           members: names,
           statsDigest: statsDigest(stats, (id) => nameOf.get(id) ?? id),
@@ -170,7 +172,7 @@ export function useRunAnalysis(
         synth = r;
         const cp: SynthCheckpoint = { total, dropped, report: r.report, usage: { ...usage }, provider: r.provider };
         memoSynth.current = { key: allKey, value: cp };
-        if (order) saveSynthProgress(order.orderNo, cp).catch(() => {});
+        if (order) await saveSynthProgress(order.orderNo, cp).catch(() => {});
       }
 
       // 결과에 쓰인 인용의 앞뒤 대화와 말버릇 장면을 브라우저 워커에서 뽑는다 (실패해도 결과는 저장)
@@ -198,10 +200,13 @@ export function useRunAnalysis(
         usage,
         droppedQuotes: dropped,
         ...(extra ? { contexts: extra.contexts, phrases: extra.phrases } : {}),
-      });
+      }, !!onSaved);
       memo.current.clear();
       memoSynth.current = null;
-      if (order) await finishPending(order.orderNo, id).catch(() => {});
+      if (order) {
+        await finishPending(order.orderNo, id).catch(() => {});
+        await onSaved?.(order, id).catch(() => {});
+      }
       setState({ kind: "done", reportId: id });
       return id;
     },

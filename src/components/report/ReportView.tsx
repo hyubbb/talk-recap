@@ -13,7 +13,7 @@ import { Dictionary } from "./Dictionary";
 import { Calendar, HoursMap, LaughChart, OriginSpread, RecordTiles, Responders, dutyTiles, hiddenTiles } from "./RoomRecords";
 import { topOrigin, topResponders } from "@/lib/story/slides";
 import { ContextsProvider, ContextView, QuoteList } from "./Quotes";
-import { initialOf } from "@/lib/ui/colors";
+import { initialOf, memberLabelColor, NIGHT } from "@/lib/ui/colors";
 import { useRef, useState } from "react";
 import { ObjectionSlot } from "@/components/objection/ObjectionSlot";
 import { BagCard } from "@/components/bag/BagCard";
@@ -188,14 +188,14 @@ export function ReportView({ saved, shared, actions, me }: Props) {
             <article key={m.name} className="border-t border-dusk-2 pt-6">
               <header className="flex items-start gap-3">
                 <span
-                  className="mt-1 grid size-10 shrink-0 place-items-center rounded-full text-[16px] font-bold text-night"
-                  style={{ background: color(m.name) }}
+                  className="mt-1 grid size-10 shrink-0 place-items-center rounded-full text-[16px] font-bold"
+                  style={{ background: color(m.name), color: NIGHT }}
                   aria-hidden
                 >
                   {initialOf(m.name)}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-[15px] font-semibold" style={{ color: color(m.name) }}>
+                  <h3 className="text-[15px] font-semibold" style={{ color: memberLabelColor(color(m.name)) }}>
                     {m.name}
                   </h3>
                   <p className="mt-1 text-[26px] leading-[1.25] font-extrabold tracking-[-0.02em] text-balance sm:text-[30px]">
@@ -223,9 +223,9 @@ export function ReportView({ saved, shared, actions, me }: Props) {
             <li key={`${p.a}-${p.b}`} className={i === 0 ? "rounded-[var(--radius-card)] bg-dusk p-4" : "border-b border-dusk-2 py-4"}>
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[15px] font-semibold">
-                  <span style={{ color: color(p.a) }}>{p.a}</span>
+                  <span style={{ color: memberLabelColor(color(p.a)) }}>{p.a}</span>
                   <span className="text-haze"> × </span>
-                  <span style={{ color: color(p.b) }}>{p.b}</span>
+                  <span style={{ color: memberLabelColor(color(p.b)) }}>{p.b}</span>
                 </p>
                 <span className="tabular text-[18px] font-bold text-spark">{p.score}</span>
               </div>
@@ -262,7 +262,7 @@ export function ReportView({ saved, shared, actions, me }: Props) {
           {upto(report.members, 0).map((m) => (
             <details key={m.name} className="rounded-[var(--radius-card)] bg-dusk p-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
-                <span className="text-[15px] font-semibold" style={{ color: color(m.name) }}>
+                <span className="text-[15px] font-semibold" style={{ color: memberLabelColor(color(m.name)) }}>
                   {m.name}
                 </span>
                 <span className="flex items-baseline gap-2">
@@ -305,7 +305,7 @@ export function ReportView({ saved, shared, actions, me }: Props) {
         <PreviewList limit={2} label="어워드" entries={upto(report.awards, 2).map((a, i) => (
             <li key={a.title} className="flex flex-col gap-2 border-b border-dusk-2 py-4">
               <p className="font-pixel text-[14px] text-spark">{a.title}</p>
-              <p className="mt-1 text-[17px] font-bold" style={{ color: color(a.winner) }}>
+              <p className="mt-1 text-[17px] font-bold" style={{ color: memberLabelColor(color(a.winner)) }}>
                 {a.winner}
               </p>
               <p className="mt-1 text-[14px] leading-[1.55] text-haze">{a.reason}</p>

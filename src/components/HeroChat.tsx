@@ -1,4 +1,4 @@
-import { memberColor } from "@/lib/ui/colors";
+import { memberColor, NIGHT } from "@/lib/ui/colors";
 
 // 랜딩 데모용 가상의 단톡방 (실제 사람 아님)
 const LINES: { who: string; color: number; text: string }[] = [
@@ -18,8 +18,8 @@ export function HeroChat() {
             <span className="mb-1 block pl-9 text-[12px] text-haze">{l.who}</span>
             <div className="flex items-center gap-2">
               <span
-                className="grid size-7 shrink-0 place-items-center rounded-full text-[12px] font-bold text-night"
-                style={{ background: memberColor(l.color) }}
+                className="grid size-7 shrink-0 place-items-center rounded-full text-[12px] font-bold"
+                style={{ background: memberColor(l.color), color: NIGHT }}
                 aria-hidden
               >
                 {l.who.slice(0, 1)}

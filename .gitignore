@@ -19,6 +19,8 @@
 
 # production
 /build
+/apps/in-toss/dist/
+/apps/in-toss/*.ait
 
 # misc
 .DS_Store

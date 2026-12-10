@@ -2,6 +2,7 @@ import type { RoomStats } from "../kakao/stats";
 import { COMMON, funFacts, laughOnly } from "../kakao/fun";
 import { isSensitive } from "../quiz/sensitive";
 import { recordFacts } from "../kakao/records";
+import { maskSensitive } from "../kakao/privacy";
 
 const fmt = (ts: number) => {
   const d = new Date(ts);
@@ -18,7 +19,7 @@ export function dictionaryWords(stats: RoomStats, limit = 15): string[] {
   const add = (raw: string) => {
     const t = raw.trim();
     if (out.length >= limit || t.length < 2 || t.length > 20 || out.includes(t)) return;
-    if (COMMON.has(t.toLowerCase()) || laughOnly(t) || !/[\p{L}\p{N}]/u.test(t) || isSensitive(t)) return;
+    if (COMMON.has(t.toLowerCase()) || laughOnly(t) || !/[\p{L}\p{N}]/u.test(t) || isSensitive(t) || maskSensitive(t).hits) return;
     out.push(t);
   };
   for (const o of stats.fun?.origins ?? []) add(o.text);
@@ -41,11 +42,12 @@ export function statsDigest(stats: RoomStats, nameOf: (id: string) => string): s
   lines.push("멤버별:");
   for (const m of stats.members) {
     const peak = m.hours.indexOf(Math.max(...m.hours));
+    const phrases = m.catchphrases.filter((c) => !isSensitive(c.text) && !maskSensitive(c.text).hits).slice(0, 5);
     lines.push(
       `- ${nameOf(m.id)}: 메시지 ${m.messages.toLocaleString()}개(${pct(m.share)}), 평균 ${m.avgLength.toFixed(1)}자, ` +
         `ㅋ ${m.laughPerMessage.toFixed(2)}개/메시지, 질문 ${m.questions}개, 이모티콘 ${m.emoticons}개, 사진 ${m.photos}개, ` +
         `밤(22~2시) ${pct(m.nightRatio)}, 가장 활발한 시간 ${peak}시, 그날 첫 마디 ${m.firstOfDay}번, 대화 끝낸 횟수 ${m.lastWord}번, ` +
-        `말버릇 ${m.catchphrases.slice(0, 5).map((c) => `"${c.text}" ${c.count}번`).join(", ")}`,
+        `말버릇 ${phrases.map((c) => `"${c.text}" ${c.count}번`).join(", ")}`,
     );
   }
   const pairs: string[] = [];
@@ -63,5 +65,5 @@ export function statsDigest(stats: RoomStats, nameOf: (id: string) => string): s
   if (h.longestMessage) lines.push(`가장 긴 메시지: ${nameOf(h.longestMessage.memberId)} ${h.longestMessage.length}자`);
   const fun = [...funFacts(stats.fun, nameOf), ...recordFacts(stats.records, stats.replies, nameOf)].map((f) => f.text);
   if (fun.length) lines.push(`코드로 센 재밌는 기록 (어워드·한줄평에 숫자 그대로 써도 됨): ${fun.join(" / ")}`);
-  return lines.join("\n");
+  return maskSensitive(lines.join("\n")).text;
 }

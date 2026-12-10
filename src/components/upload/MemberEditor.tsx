@@ -4,7 +4,7 @@ import { useAtom } from "jotai";
 import { useState } from "react";
 import { aliasesAtom, groupsAtom } from "@/state/upload";
 import type { MemberGroup } from "@/lib/kakao/members";
-import { initialOf, memberColor } from "@/lib/ui/colors";
+import { initialOf, memberColor, NIGHT } from "@/lib/ui/colors";
 
 const NAME_MAX = 20;
 
@@ -79,8 +79,8 @@ export function MemberEditor({
         <div key={g.id} className="rounded-[var(--radius-card)] bg-dusk p-4">
           <div className="flex items-center gap-3">
             <span
-              className="grid size-9 shrink-0 place-items-center rounded-full text-[14px] font-bold text-night"
-              style={{ background: memberColor(i) }}
+              className="grid size-9 shrink-0 place-items-center rounded-full text-[14px] font-bold"
+              style={{ background: memberColor(i), color: NIGHT }}
               aria-hidden
             >
               {initialOf(g.displayName)}

@@ -53,7 +53,7 @@ export const MemberCard = forwardRef<HTMLDivElement, { member: Member; color: st
           </ul>
         </div>
       )}
-      <Watermark ink={ink} />
+      <Watermark ink={ink} ai />
     </div>
   );
 });

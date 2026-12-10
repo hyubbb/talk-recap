@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import { createContext, useContext, useState, type RefObject } from "react";
 import { saveNodeAsPng } from "@/lib/ui/savePng";
+
+const ImageDelivery = createContext<((file: File) => Promise<void>) | undefined>(undefined);
+export const ImageDeliveryProvider = ImageDelivery.Provider;
 
 /** 카드·슬라이드를 PNG로 저장. 목표 픽셀 크기: 스토리 1080×1920, 피드 1080×1350(기본) */
 export function SaveImageButton({
@@ -23,11 +26,12 @@ export function SaveImageButton({
   footer?: boolean;
 }) {
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const deliver = useContext(ImageDelivery);
   const run = async () => {
     if (!target.current) return;
     setState("busy");
     try {
-      await saveNodeAsPng(target.current, { width, height, fileName, footer });
+      await saveNodeAsPng(target.current, { width, height, fileName, footer, deliver });
       setState("done");
       setTimeout(() => setState("idle"), 1500);
     } catch {
@@ -48,14 +52,14 @@ export function SaveImageButton({
 }
 
 /** 카드·슬라이드 구석 워터마크 */
-export function Watermark({ ink }: { ink: string }) {
+export function Watermark({ ink, ai = false }: { ink: string; ai?: boolean }) {
   return (
     <span
       data-watermark
       className="font-pixel pointer-events-none absolute right-[5%] bottom-[3%] text-[11px] opacity-70"
       style={{ color: ink }}
     >
-      Talk Recap
+      {ai ? "AI 분석 · Talk Recap" : "Talk Recap"}
     </span>
   );
 }

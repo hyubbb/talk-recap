@@ -19,7 +19,7 @@ const pending = (orderNo: string) => ({
 describe("결제한 분석 이어 하기", () => {
   beforeEach(async () => {
     vi.useRealTimers();
-    for (const o of ["A1", "B2"]) await clearPending(o);
+    for (const o of ["A1", "B2", "AIT-1"]) await clearPending(o);
   });
 
   it("끝낸 구간과 종합을 남기고 다시 읽는다", async () => {
@@ -73,5 +73,14 @@ describe("결제한 분석 이어 하기", () => {
     expect(await listUnfinished()).toEqual([]);
     expect((await loadProgress("A1", 3)).chunks).toEqual([]);
     expect(await loadPending("A1")).toBeNull();
+  });
+
+  it("앱인토스 결제는 3시간 분석 창 동안 파일과 진행 기록을 복구한다", async () => {
+    await savePending(pending("AIT-1"));
+    await saveChunkProgress("AIT-1", chunk(0));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 170 * 60 * 1000);
+    expect((await loadPending("AIT-1"))?.files).toHaveLength(1);
+    expect((await loadProgress("AIT-1", 3)).chunks).toHaveLength(1);
   });
 });

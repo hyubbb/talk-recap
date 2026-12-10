@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SavedReport } from "@/lib/report/storage";
-import { buildSlides, inkOn, relatedWords, teaserSlides } from "@/lib/story/slides";
+import { buildSlides, inkOn, relatedWords, teaserSlides, type SlideKind } from "@/lib/story/slides";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { SaveImageButton, Watermark } from "@/components/cards/SaveImageButton";
 import { SlideContent, type SlideActions } from "./SlideContent";
+
+const AI_SLIDES = new Set<SlideKind>(["acts", "member", "pair", "mbti", "awards", "bag", "closing"]);
 
 /**
  * 9:16 스토리 슬라이드.
@@ -117,7 +119,7 @@ export function Story({
           </h2>
           <SlideContent slide={slide} saved={saved} ink={ink} actions={actions} words={relatedWords(slide, saved)} />
         </section>
-        <Watermark ink={ink} />
+        <Watermark ink={ink} ai={AI_SLIDES.has(slide.kind)} />
       </div>
 
       <p className="sr-only" aria-live="polite">
